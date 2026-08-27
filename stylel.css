@@ -1,0 +1,18 @@
+canvas {
+    background-color: #0f172a;
+    cursor: grab;
+}
+
+canvas:active {
+    cursor: grabbing;
+}
+
+.timeline-line::before {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background-color: #334155;
+}
