@@ -150,34 +150,44 @@
             No entries logged yet.
           </div>
 
-                <div v-else class="relative timeline-line pl-10 space-y-6">
-                    <div v-for="node in sortedTimelineNodes" :key="node.id"
-                        class="relative bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-md max-w-xl group hover:border-slate-500 transition-colors">
-                        <!-- Colored timeline tracking dot markers -->
-                        <div class="absolute -left-[27px] top-5 w-4 h-4 rounded-full border-4 border-slate-900 shadow"
-                            :style="{ backgroundColor: node.color }"></div>
-                        <div class="flex justify-between items-start mb-1 gap-4">
-                            <span class="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-slate-900"
-                                :style="{ color: node.color }">
-                                {{ node.category }}
-                            </span>
-                            <span class="text-[10px] text-slate-500">{{ formatDate(node.timestamp) }}</span>
-                        </div>
-                        <p class="text-sm text-slate-200 font-medium">"{{ node.text }}"</p>
-                        <div v-if="getParentText(node.parentId)"
-                            class="text-xs text-slate-500 mt-2 border-t border-slate-700/50 pt-1.5 italic">
-                            Root Cause: {{ getParentText(node.parentId) }}
-                        </div>
-                    </div>
-                </div>
+          <div v-else class="relative timeline-line pl-10 space-y-6">
+            <div
+              v-for="node in sortedTimelineNodes"
+              :key="node.id"
+              class="relative bg-slate-800 p-4 rounded-xl border border-slate-700 shadow-md max-w-xl group hover:border-slate-500 transition-colors"
+            >
+              <!-- Colored timeline tracking dot markers -->
+              <div
+                class="absolute -left-[27px] top-5 w-4 h-4 rounded-full border-4 border-slate-900 shadow"
+                :style="{ backgroundColor: node.color }"
+              ></div>
+              <div class="flex justify-between items-start mb-1 gap-4">
+                <span
+                  class="text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded bg-slate-900"
+                  :style="{ color: node.color }"
+                >
+                  {{ node.category }}
+                </span>
+                <span class="text-[10px] text-slate-500"
+                  >{{ formatDate(node.timestamp) }}</span
+                >
+              </div>
+              <p class="text-sm text-slate-200 font-medium">
+                "{{ node.text }}"
+              </p>
+              <div
+                v-if="getParentText(node.parentId)"
+                class="text-xs text-slate-500 mt-2 border-t border-slate-700/50 pt-1.5 italic"
+              >
+                Root Cause: {{ getParentText(node.parentId) }}
+              </div>
             </div>
-
+          </div>
         </div>
-
+      </div>
     </div>
 
     <!-- Link to external modular application controller logic -->
     <script src="app.js"></script>
-</body>
-
+  </body>
 </html>
