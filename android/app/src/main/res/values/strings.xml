@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Accountable Me</string>
+    <string name="title_activity_main">Accountable Me</string>
+    <string name="package_name">com.accountableme.app</string>
+    <string name="custom_url_scheme">com.accountableme.app</string>
+</resources>

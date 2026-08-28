@@ -1,0 +1,20 @@
+{
+  "name": "accountable-me",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Accountable Me Android wrapper",
+  "scripts": {
+    "android:add": "cap add android",
+    "android:sync": "npm run web:sync && cap sync android",
+    "web:sync": "node scripts/sync-web-assets.mjs",
+    "android:open": "cap open android",
+    "android:build": "npm run android:sync && cap build android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}

@@ -4,51 +4,111 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Accountability Reflection Map</title>
-    <!-- Stable Vue 3 global production build -->
-    <script src="https://cloudflare.com"></script>
-    <!-- Stable, modern Tailwind v4 script compiler -->
-    <script src="https://jsdelivr.net"></script>
+    <title>Accountable Me</title>
+
+    <!-- 1. Define the import map link directly from the documentation -->
+    <script type="importmap">
+    {
+      "imports": {
+        "vue": "https://unpkg.com/vue/dist/vue.esm-browser.prod.js"
+      }
+    }
+    </script>
+
+    <!-- 2. Load your app logic as an ES Module -->
+    <script type="module" src="app.js"></script>
+
+    <!-- Fixed explicit CDN path for Tailwind CSS styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
     <!-- Link to external custom style configurations -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="stylel.css">
 </head>
 
-<body class="bg-slate-900 text-slate-100 font-sans antialiased overflow-hidden">
+<body class="bg-slate-900 text-slate-100 font-sans antialiased overflow-x-hidden overflow-y-auto md:overflow-hidden">
 
-    <div id="app" class="relative w-screen h-screen flex flex-col md:flex-row">
+    <div id="app" class="relative w-screen min-h-screen h-auto md:h-screen flex flex-col md:flex-row">
 
         <!-- Left Navigation Framework and Entry Prompts -->
         <div
             class="w-full md:w-96 bg-slate-800 p-6 flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-700 z-10 shadow-2xl">
             <div>
-                <h1 class="text-2xl font-bold tracking-tight mb-2 text-indigo-400">Reflection Engine</h1>
+                <div class="flex items-start justify-between gap-3 mb-2">
+                    <h1 class="text-2xl font-bold tracking-tight text-indigo-400">Accountable Me</h1>
+                    <button @click="settingsOpen = !settingsOpen" aria-label="Open settings"
+                        class="px-2.5 py-2 rounded-lg border border-slate-600 text-slate-300 hover:text-white hover:border-slate-400 transition-colors">
+                        ⚙
+                    </button>
+                </div>
                 <p class="text-xs text-slate-400 mb-6">Trace your roots to map your life accountability.</p>
 
-                <!-- Dynamic Context Mode State Switchers -->
-                <button @click="timelineMode = !timelineMode"
-                    :class="['w-full py-2.5 rounded-lg text-xs font-bold tracking-wider uppercase mb-6 border transition-all duration-200', timelineMode ? 'bg-emerald-600 text-white border-emerald-500 shadow-lg shadow-emerald-600/20' : 'bg-slate-900 text-indigo-400 border-indigo-500/30 hover:border-indigo-500']">
-                    {{ timelineMode ? '✨ View Map Layout' : '🕒 View Life Timeline' }}
-                </button>
+                <div v-if="settingsOpen" class="mb-6 p-4 bg-slate-900/80 rounded-xl border border-slate-600 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Appearance settings</span>
+                        <button @click="resetSettings" class="text-[10px] text-indigo-300 hover:underline">Reset</button>
+                    </div>
+                    <label class="block text-xs text-slate-400">Theme preset
+                        <select v-model="themeName" @change="applyTheme(themeName)" class="mt-1 w-full px-2 py-2 bg-slate-800 border border-slate-600 rounded text-slate-200">
+                            <option v-for="(_, name) in themePresets" :key="name" :value="name">{{ name }}</option>
+                        </select>
+                    </label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="text-xs text-slate-400">Canvas background<input v-model="settings.canvasBackground" type="color" class="mt-1 block w-full h-8 rounded cursor-pointer"></label>
+                        <label class="text-xs text-slate-400">Canvas text<input v-model="settings.canvasText" type="color" class="mt-1 block w-full h-8 rounded cursor-pointer"></label>
+                        <label class="text-xs text-slate-400">Map node fill<input v-model="settings.nodeBackground" type="color" class="mt-1 block w-full h-8 rounded cursor-pointer"></label>
+                        <label class="text-xs text-slate-400">Map node text<input v-model="settings.nodeText" type="color" class="mt-1 block w-full h-8 rounded cursor-pointer"></label>
+                        <label class="text-xs text-slate-400">Node shadow<input v-model="settings.nodeShadow" type="color" class="mt-1 block w-full h-8 rounded cursor-pointer"></label>
+                        <label class="text-xs text-slate-400">Shadow strength<input v-model.number="settings.shadowBlur" type="range" min="0" max="30" class="mt-3 w-full"></label>
+                    </div>
+                    <label class="block text-xs text-slate-400">Map font
+                        <select v-model="settings.mapFontFamily" class="mt-1 w-full px-2 py-2 bg-slate-800 border border-slate-600 rounded text-slate-200">
+                            <option value="system-ui, sans-serif">System UI</option>
+                            <option value="Georgia, serif">Georgia</option>
+                            <option value="Verdana, sans-serif">Verdana</option>
+                            <option value="Courier New, monospace">Courier New</option>
+                        </select>
+                    </label>
+                    <label class="block text-xs text-slate-400">Map font size: {{ settings.mapFontSize }}px
+                        <input v-model.number="settings.mapFontSize" type="range" min="10" max="22" class="mt-2 w-full">
+                    </label>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1 p-1 bg-slate-900 rounded-lg mb-6 border border-slate-700">
+                    <button v-for="mode in modes" :key="mode.id" @click="setMode(mode.id)"
+                        :class="['py-2 rounded-md text-[10px] font-bold tracking-wider uppercase transition-all', currentMode === mode.id ? mode.activeClass : 'text-slate-500 hover:text-slate-200']">
+                        {{ mode.label }}
+                    </button>
+                </div>
+
+                <label v-if="currentMode === 'construction'" class="flex items-center gap-3 mb-6 text-xs font-semibold uppercase tracking-wider text-slate-400 cursor-pointer">
+                    <input v-model="editingMode" type="checkbox" class="w-4 h-4 accent-rose-500">
+                    <span :class="editingMode ? 'text-rose-300' : ''">Map editing mode</span>
+                </label>
 
                 <!-- Conversational Interface Panels -->
-                <div v-if="!timelineMode" class="space-y-4">
+                <div v-if="currentMode === 'construction'" class="space-y-4">
                     <div class="p-4 bg-slate-700/40 rounded-xl border border-slate-600/40">
                         <span
-                            class="block text-xs font-semibold text-indigo-300 uppercase tracking-wider mb-1">Targeting
-                            Root Node:</span>
-                        <p class="text-sm font-medium italic text-slate-200">"{{ activeNode ? activeNode.text : 'Main
-                            Core Issue' }}"</p>
+                            class="block text-xs font-semibold text-indigo-300 uppercase tracking-wider mb-1">Current
+                            Work Node:</span>
+                        <p class="text-sm font-medium italic text-slate-200">"{{ activeNode ? activeNode.text : 'Select a node on the map' }}"</p>
                     </div>
 
                     <div>
                         <span class="block text-xs font-semibold text-slate-400 mb-2 uppercase">
-                            {{ nodes.length === 0 ? "What is the primary issue you are facing?" : "What contributed to
-                            this happening?" }}
+                            {{ nodes.length === 0 ? "What is the primary issue you are facing?" : activeNode ? "What contributed to this happening?" : "Select a node to continue mapping" }}
                         </span>
                         <input v-model="inputNodeText" @keyup.enter="addNode" type="text"
                             placeholder="Type your reflection insight..."
-                            class="w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-indigo-500 transition-colors" />
+                            :disabled="nodes.length > 0 && !activeNode"
+                            class="w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-indigo-500 transition-colors disabled:cursor-not-allowed disabled:opacity-50" />
                     </div>
+
+                            <div>
+                            <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase" for="node-date">Node date</label>
+                            <input id="node-date" v-model="nodeDate" type="date"
+                                class="w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-indigo-500 transition-colors" />
+                            </div>
 
                     <!-- Color categorization mapping parameters -->
                     <div v-if="nodes.length > 0">
@@ -65,35 +125,66 @@
                         </div>
                     </div>
 
-                    <button @click="addNode"
-                        class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-lg text-sm transition-all shadow-lg shadow-indigo-600/20">
-                        Extend Accountability Branch
+                    <button @click="addNode" :disabled="nodes.length > 0 && !activeNode"
+                        class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3 rounded-lg text-sm transition-all shadow-lg shadow-indigo-600/20 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-indigo-600">
+                        {{ nodes.length === 0 ? 'Add Core Issue' : 'Add Child Node' }}
+                    </button>
+                    <button v-if="activeNode && nodes.length > 0" @click="finishChildren"
+                        class="w-full border border-emerald-500/50 text-emerald-300 hover:bg-emerald-500/10 font-semibold py-2.5 rounded-lg text-sm transition-all">
+                        Done Adding Children
+                    </button>
+                </div>
+                <div v-else-if="currentMode === 'reflection'" class="space-y-4">
+                    <div class="p-4 bg-emerald-950/30 rounded-xl border border-emerald-500/30">
+                        <span class="block text-xs font-semibold text-emerald-300 uppercase tracking-wider mb-1">Reflection node</span>
+                        <p class="text-sm font-medium italic text-slate-200">{{ activeNode ? '"' + activeNode.text + '"' : 'Select a node on the map to begin' }}</p>
+                    </div>
+                    <div v-if="activeNode">
+                        <span class="block text-xs font-semibold text-slate-400 mb-2 uppercase">Choose a reflection prompt</span>
+                        <div class="space-y-2">
+                            <button v-for="question in reflectionQuestions" :key="question" @click="selectedQuestion = question"
+                                :class="['w-full px-3 py-2 text-left text-xs rounded-lg border transition-all', selectedQuestion === question ? 'bg-emerald-950 border-emerald-400 text-emerald-200' : 'bg-slate-800 border-slate-600 text-slate-400 hover:text-slate-200']">
+                                {{ question }}
+                            </button>
+                        </div>
+                    </div>
+                    <input v-if="activeNode" v-model="reflectionText" @keyup.enter="addReflectionNode" type="text"
+                        placeholder="Write your reflection..."
+                        class="w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-emerald-500 transition-colors" />
+                    <input v-if="activeNode" v-model="nodeDate" type="date"
+                        class="w-full px-4 py-3 bg-slate-900 border border-slate-600 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-emerald-500 transition-colors" />
+                    <button v-if="activeNode" @click="addReflectionNode" :disabled="!reflectionText.trim() || !selectedQuestion"
+                        class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-semibold py-3 rounded-lg text-sm transition-all disabled:cursor-not-allowed disabled:opacity-50">
+                        Add Reflection Child
                     </button>
                 </div>
                 <div v-else class="text-sm text-slate-400 italic">
-                    Viewing linear trace elements ordered chronologically down your timeline sequence logs.
+                    Viewing every node in chronological order on your timeline.
                 </div>
             </div>
 
             <!-- Action Footer Management Panels -->
             <div class="pt-4 border-t border-slate-700 mt-6 flex justify-between items-center text-xs">
                 <button @click="resetMap" class="text-rose-400 hover:underline">Wipe App Data</button>
-                <button @click="activeNode = null" v-if="activeNode && !timelineMode"
-                    class="text-indigo-400 hover:underline">Reset Selection to Root</button>
+                <button @click="finishChildren" v-if="activeNode && currentMode !== 'timeline'"
+                    class="text-indigo-400 hover:underline">Choose Another Node</button>
             </div>
         </div>
 
         <!-- Right Window Canvas Area -->
-        <div class="flex-1 relative bg-slate-950">
+        <div class="flex-1 relative bg-slate-950 min-h-[65vh] md:min-h-0">
 
             <!-- VIEW A: INTERACTIVE GRAPH CANVAS RENDERING -->
-            <div v-show="!timelineMode" class="w-full h-full relative">
-                <div
-                    class="absolute top-4 right-4 bg-slate-800/80 backdrop-blur-md px-3 py-2 rounded-lg text-[11px] font-semibold text-slate-300 z-10 border border-slate-700 pointer-events-none">
-                    💡 Click a box to branch out from it • Click Node Delete to prune
-                </div>
-                <canvas ref="mindmapCanvas" @mousedown="startPan" @mousemove="pan" @mouseup="endPan"
+            <div v-show="!timelineMode" class="w-full h-[65vh] md:h-full relative">
+                <canvas ref="mindmapCanvas" :style="{ backgroundColor: settings.canvasBackground }" @pointerdown="startPan" @pointermove="pan"
+                    @pointerup="endPan" @pointercancel="endPan" @wheel.prevent="scrollCanvas"
                     @click="handleCanvasClick" class="w-full h-full"></canvas>
+                <div class="absolute bottom-4 right-4 flex items-center gap-1 bg-slate-800/90 p-1 rounded-lg border border-slate-700 shadow-lg">
+                    <button @click="changeZoom(-0.1)" aria-label="Zoom out" class="w-8 h-8 rounded text-lg text-slate-200 hover:bg-slate-700">−</button>
+                    <span class="w-12 text-center text-[11px] text-slate-300">{{ Math.round(zoom * 100) }}%</span>
+                    <button @click="changeZoom(0.1)" aria-label="Zoom in" class="w-8 h-8 rounded text-lg text-slate-200 hover:bg-slate-700">+</button>
+                    <button @click="resetView" aria-label="Reset map view" class="px-2 h-8 rounded text-[10px] text-slate-300 hover:bg-slate-700">Reset</button>
+                </div>
             </div>
 
             <!-- VIEW B: CHRONOLOGICAL ACCOUNTABILITY TIMELINE VIEW -->
@@ -128,8 +219,6 @@
 
     </div>
 
-    <!-- Link to external modular application controller logic -->
-    <script src="app.js"></script>
 </body>
 
 </html>
